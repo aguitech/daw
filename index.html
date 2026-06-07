@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎚️ DAW — Estación de Audio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="theme-color" content="#0a0a14" />
+  <meta name="description" content="DAW web multipista — crea, edita y exporta audio desde el navegador" />
+  <meta property="og:title" content="🎚️ DAW — Estación de Audio" />
+  <meta property="og:description" content="Multipista con sintetizador, drum machine, efectos y export WAV" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="brand__logo">🎚️</span>
+      <span class="brand__name">DAW</span>
+      <span class="brand__sub">estación de audio</span>
+    </div>
+
+    <div class="transport">
+      <button id="btnPlay" class="transport__btn transport__btn--play" title="Play (Space)">
+        <svg viewBox="0 0 24 24" width="20" height="20"><polygon points="5,3 19,12 5,21" fill="currentColor"/></svg>
+      </button>
+      <button id="btnStop" class="transport__btn" title="Stop">
+        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="5" width="14" height="14" fill="currentColor"/></svg>
+      </button>
+      <button id="btnRecord" class="transport__btn transport__btn--rec" title="Grabar (R)">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>
+      </button>
+      <button id="btnLoop" class="transport__btn" title="Loop (L)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 2l4 4-4 4"/><path d="M3 12V9a4 4 0 014-4h14"/>
+          <path d="M7 22l-4-4 4-4"/><path d="M21 12v3a4 4 0 01-4 4H3"/>
+        </svg>
+      </button>
+      <div class="transport__time">
+        <span id="timeDisplay">00:00.000</span>
+        <span class="transport__bpm"><input type="number" id="bpm" value="120" min="40" max="240" step="1" /> BPM</span>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <button id="btnAddTrack" class="btn btn--primary">+ Track</button>
+      <button id="btnExport" class="btn btn--accent">⬇ Export WAV</button>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <!-- ===== TRACKS LIST (left) ===== -->
+    <aside class="tracks-panel">
+      <div class="tracks-panel__header">
+        <h3>TRACKS</h3>
+      </div>
+      <div id="trackList" class="track-list">
+        <!-- Tracks inserted via JS -->
+      </div>
+    </aside>
+
+    <!-- ===== TIMELINE (right) ===== -->
+    <section class="timeline">
+      <div class="timeline__ruler" id="timelineRuler">
+        <!-- Time markers via JS -->
+      </div>
+      <div class="timeline__tracks" id="timelineTracks">
+        <!-- Track lanes via JS -->
+        <div class="timeline__playhead" id="playhead"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ BOTTOM PANEL: MIXER + CLIP EDITOR ============ -->
+  <section class="bottom-panel">
+    <div class="panel-tabs">
+      <button class="tab tab--active" data-tab="mixer">🎛️ Mixer</button>
+      <button class="tab" data-tab="editor">🎹 Editor</button>
+      <button class="tab" data-tab="synth">🎵 Synth</button>
+    </div>
+
+    <!-- MIXER -->
+    <div class="tab-content tab-content--active" id="tab-mixer">
+      <div id="mixer" class="mixer">
+        <!-- Mixer strips via JS -->
+      </div>
+    </div>
+
+    <!-- CLIP EDITOR -->
+    <div class="tab-content" id="tab-editor">
+      <div class="editor" id="clipEditor">
+        <p class="editor__hint">Selecciona un clip en el timeline para editarlo.</p>
+      </div>
+    </div>
+
+    <!-- SYNTH -->
+    <div class="tab-content" id="tab-synth">
+      <div class="synth">
+        <p class="synth__hint">🎹 Haz click en un punto del timeline en una pista SYNTH para colocar una nota.</p>
+        <div class="synth__controls">
+          <label>Waveform
+            <select id="synthWave">
+              <option value="sine">Sine</option>
+              <option value="square">Square</option>
+              <option value="sawtooth">Saw</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </label>
+          <label>Nota base
+            <select id="synthNote">
+              <option>C</option><option>C#</option><option>D</option><option>D#</option>
+              <option>E</option><option>F</option><option>F#</option><option>G</option>
+              <option>G#</option><option>A</option><option>A#</option><option>B</option>
+            </select>
+          </label>
+          <label>Octava
+            <select id="synthOctave">
+              <option>2</option><option selected>3</option><option>4</option><option>5</option>
+            </select>
+          </label>
+          <label>Duración
+            <select id="synthDur">
+              <option value="0.25">1/16</option>
+              <option value="0.5" selected>1/8</option>
+              <option value="1">1/4</option>
+              <option value="2">1/2</option>
+              <option value="4">1</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HIDDEN: FILE INPUT ============ -->
+  <input type="file" id="audioFileInput" accept="audio/*" style="display:none" multiple />
+
+  <!-- ============ NOTIFICATION ============ -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
